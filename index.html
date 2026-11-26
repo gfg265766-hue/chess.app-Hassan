@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17130e"><title>Hikaru Chess Trainer</title>
+<style>
+:root{--gold:#d9b66e;--cream:#f5e8c9;--panel:rgba(20,17,13,.88)}
+*{box-sizing:border-box}body{margin:0;background:#17130e;color:var(--cream);font-family:system-ui,-apple-system,sans-serif}
+.hero{min-height:100vh;background:linear-gradient(180deg,rgba(0,0,0,.12),#17130e 78%),url('socrates.png') center top/100% auto no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:22px 16px 28px}
+.brand{text-align:center;text-shadow:0 2px 12px #000;margin-bottom:18px}.brand h1{font-size:27px;margin:0;color:#f6d58d;letter-spacing:.3px}.brand p{margin:5px 0;color:#f4e6c7}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px;width:100%;margin:0 auto}
+button,.btn{border:1px solid rgba(217,182,110,.5);background:linear-gradient(135deg,#49351b,#241b10);color:#ffedc5;border-radius:14px;padding:14px 10px;font-size:15px;font-weight:700}
+button:active{transform:scale(.98)}.wide{grid-column:1/-1}
+#app{display:none;padding:18px;max-width:680px;margin:auto;min-height:100vh;background:radial-gradient(circle at top,#40301c,#17130e 55%)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.top h2{font-size:21px;color:#f4d38e;margin:0}
+.panel{background:var(--panel);border:1px solid rgba(217,182,110,.28);border-radius:16px;padding:14px;margin:12px 0}
+select{width:100%;padding:12px;border-radius:10px;background:#302416;color:#fff0ce;border:1px solid #8d6d37;font:inherit}
+.board{display:grid;grid-template-columns:repeat(8,1fr);width:min(92vw,460px);aspect-ratio:1;margin:12px auto;border:4px solid #c6a66a;border-radius:5px;overflow:hidden}
+.sq{display:grid;place-items:center;font-size:clamp(23px,7vw,43px);aspect-ratio:1;line-height:1}
+.light{background:#eadbb9;color:#1d1b17}.dark{background:#78906e;color:#172016}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.controls button{min-width:90px}
+.note{line-height:1.7;color:#e8d7b1}.muted{color:#bcae91;font-size:13px}
+a{color:#f6d58d}
+</style></head><body>
+<section id="home" class="hero">
+ <div class="brand"><h1>HIKARU CHESS TRAINER</h1><p>تدرّب بذكاء. فكّر مثل الأبطال.</p></div>
+ <div class="menu">
+  <button onclick="show('openings')">♟ الافتتاحيات</button>
+  <button onclick="show('boardpage')">♜ رقعة التدريب</button>
+  <button onclick="show('tactics')">♞ التكتيكات</button>
+  <button onclick="show('about')">♛ عن المدرب</button>
+  <button class="wide" onclick="show('openings')">ابدأ التدريب</button>
+ </div>
+</section>
+<section id="app">
+ <div class="top"><h2 id="heading">التدريب</h2><button onclick="home()" style="padding:9px 14px">الرئيسية</button></div>
+ <div id="openings" class="page panel">
+  <label>اختر الافتتاحية</label>
+  <select id="opening">
+   <option value="nap">هجوم نابليون</option><option value="italian">الافتتاحية الإيطالية</option><option value="sicilian">الدفاع الصقلي</option><option value="french">الدفاع الفرنسي</option><option value="london">نظام لندن</option><option value="queens">جامبيت الوزير</option>
+  </select>
+  <p id="description" class="note"></p><div id="board" class="board"></div>
+  <p id="moveText" class="note">ابدأ بالضغط على التالي.</p><p id="reason" class="muted"></p>
+  <div class="controls"><button onclick="prev()">السابق</button><button onclick="next()">التالي</button><button onclick="reset()">إعادة</button></div>
+ </div>
+ <div id="boardpage" class="page panel" style="display:none"><h3>رقعة البداية</h3><p class="note">هذه الرقعة للعرض والتعلّم. اختر افتتاحية من قسم الافتتاحيات لمشاهدة النقلات بالتتابع.</p><button onclick="show('openings')">افتح الافتتاحيات</button></div>
+ <div id="tactics" class="page panel" style="display:none"><h3>أساسيات التكتيك</h3><p class="note"><b>الشوكة:</b> قطعة واحدة تهاجم هدفين في الوقت نفسه.<br><b>التثبيت:</b> قطعة لا تستطيع التحرك لأن خلفها قطعة أهم.<br><b>الهجوم المكتشف:</b> تحريك قطعة لفتح خط هجوم لقطعة خلفها.</p></div>
+ <div id="about" class="page panel" style="display:none"><h3>عن المدرب</h3><p class="note">مدرّب مستقل للتعلّم، مستوحى من أسلوب هيكارو ناكامورا في الشرح السريع والتكتيكي. ليس منتجاً رسمياً تابعاً له.</p><p class="muted">لا يقرأ مبارياتك المباشرة ولا يتصل بحسابات اللعب. استخدم التحليل بعد المباراة أو في التدريب.</p></div>
+ <p class="muted">الإصدار الأولي 1.0 — لا يحتاج صلاحيات أو اتصال إنترنت.</p>
+</section>
+<script>
+const start=['r','n','b','q','k','b','n','r','p','p','p','p','p','p','p','p','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','P','P','P','P','P','P','P','P','R','N','B','Q','K','B','N','R'];
+const P={r:'♜',n:'♞',b:'♝',q:'♛',k:'♚',p:'♟',R:'♖',N:'♘',B:'♗',Q:'♕',K:'♔',P:'♙'};
+const O={
+nap:{d:'هجوم نابليون: افتتاحية ملكية تبدأ بـ 1.e4 e5 2.Qf3. خروج الملكة المبكر قد يعرّضها للهجوم؛ تعلّم الفكرة ومخاطرها.',m:['e2-e4','e7-e5','d1-f3'],r:['احتلال المركز وفتح خطوط الفيل والملكة.','الأسود ينافس على المركز.','الملكة تضغط على f7، لكن يجب الحذر من تطوير قطع الخصم مع كسب وقت.']},
+italian:{d:'الافتتاحية الإيطالية: تطوير سريع وهدف مبكر حول مربع f7.',m:['e2-e4','e7-e5','g1-f3','b8-c6','f1-c4'],r:['احتلال المركز.','منافسة المركز.','تطوير الحصان ومهاجمة e5.','دعم e5 وتطوير الحصان.','توجيه الفيل نحو f7.']},
+sicilian:{d:'الدفاع الصقلي: رد نشط وغير متماثل على 1.e4.',m:['e2-e4','c7-c5'],r:['الأبيض يحتل المركز.','الأسود يضغط على d4 ويخلق صراعاً غير متماثل.']},
+french:{d:'الدفاع الفرنسي: 1.e4 e6، ثم تحدي مركز الأبيض بـ ...d5.',m:['e2-e4','e7-e6','d2-d4','d7-d5'],r:['الأبيض يحتل المركز.','الأسود يجهّز ...d5.','الأبيض يعزّز المركز.','الأسود يهاجم مركز الأبيض.']},
+london:{d:'نظام لندن: بناء متين غالباً باستخدام d4 وBf4.',m:['d2-d4','d7-d5','c1-f4','g8-f6'],r:['الأبيض يسيطر على المركز.','الأسود ينازع على المركز.','الفيل يخرج قبل إغلاق سلسلة البيادق.','تطوير طبيعي للحصان.']},
+queens:{d:'جامبيت الوزير: 1.d4 d5 2.c4، ضغط على بيدق d5.',m:['d2-d4','d7-d5','c2-c4'],r:['الأبيض يسيطر على المركز.','الأسود يثبت بيدقه المركزي.','الأبيض يعرض بيدق c4 لتحدي مركز الأسود.']}
+};
+let step=0;
+function sqIndex(s){let f='abcdefgh'.indexOf(s[0]),rank=Number(s[1]);return (8-rank)*8+f}
+function draw(){let a=start.slice(),o=O[opening.value];for(let i=0;i<step;i++){let [f,t]=o.m[i].split('-');let x=sqIndex(f),y=sqIndex(t);a[y]=a[x];a[x]=''}
+board.innerHTML='';a.forEach((v,i)=>{let e=document.createElement('div');e.className='sq '+((Math.floor(i/8)+i%8)%2?'dark':'light');e.textContent=P[v]||'';board.appendChild(e)});
+description.textContent=o.d;moveText.textContent=step?'النقلات: '+o.m.slice(0,step).join(' ، '):'ابدأ بالضغط على التالي.';reason.textContent=step?o.r[step-1]:''}
+function next(){step=Math.min(O[opening.value].m.length,step+1);draw()}function prev(){step=Math.max(0,step-1);draw()}function reset(){step=0;draw()}
+function show(id){document.getElementById('home').style.display='none';document.getElementById('app').style.display='block';document.querySelectorAll('.page').forEach(x=>x.style.display='none');document.getElementById(id).style.display='block';document.getElementById('heading').textContent=({openings:'الافتتاحيات',boardpage:'رقعة التدريب',tactics:'التكتيكات',about:'عن المدرب'})[id];if(id==='openings')draw()}
+function home(){document.getElementById('app').style.display='none';document.getElementById('home').style.display='flex'}
+opening.onchange=()=>{step=0;draw()};draw();
+</script></body></html>
