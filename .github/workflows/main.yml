@@ -1,4 +1,5 @@
-name: Build Hikaru Chess Trainer
+
+name: Build Hikaru Chess Trainer Hassan Ahmed
 
 on:
   workflow_dispatch:
@@ -34,6 +35,11 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           test -f "$PROJECT_DIR/app/build.gradle"
 
+      - name: Update App Name
+        run: |
+          MANIFEST="$PROJECT_DIR/app/src/main/AndroidManifest.xml"
+          sed -i 's/android:label="[^"]*"/android:label="Hikaru Chess Trainer Hassan Ahmed"/' "$MANIFEST"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -43,11 +49,11 @@ jobs:
         run: |
           gradle -p "$PROJECT_DIR" assembleDebug
           mkdir -p output
-          cp "$PROJECT_DIR"/app/build/outputs/apk/debug/*.apk output/HikaruChessTrainer_Hassan.apk
+          cp "$PROJECT_DIR"/app/build/outputs/apk/debug/*.apk output/HikaruChessTrainer_Hassan_Ahmed.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: HikaruChessTrainer_Hassan
-          path: output/HikaruChessTrainer_Hassan.apk
+          name: HikaruChessTrainer_Hassan_Ahmed
+          path: output/HikaruChessTrainer_Hassan_Ahmed.apk
           
